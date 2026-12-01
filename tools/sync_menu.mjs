@@ -96,7 +96,7 @@ for (const b of branches) {
       if (!price) report.zero.push(`${b.key}: ${name}`);
       let img = isStock(i["image-uri"]) ? "" : i["image-uri"];
       if (!img) { img = closestPhoto(name, ar(c.category.name).replace(/[.\-\s]+$/, "")); if (img) report.pics++; }
-      items.push({ id: i.id, n: name, p: i.price || 0, from: required.length ? price : 0, img: thumb(img), opts });
+      items.push({ id: i.id, n: name, d: ar(i.description), p: i.price || 0, from: required.length ? price : 0, img: thumb(img), big: img || "", opts });
     }
     if (!items.length) continue;
     let name = clean(ar(c.category.name));
@@ -110,9 +110,27 @@ for (const b of branches) {
   menus[b.key] = list;
 }
 
+// fixes for items entered wrong in Foodics (see data/overrides.json)
+const OV_FILE = new URL("data/overrides.json", ROOT);
+const OV = existsSync(OV_FILE) ? JSON.parse(readFileSync(OV_FILE, "utf8").replace(/^﻿/, "")) : {};
+for (const list of Object.values(menus)) {
+  const byId = new Map(list.flatMap(c => c.items).map(i => [i.id, i]));
+  for (const [id, fix] of Object.entries(OV)) {
+    const it = byId.get(+id); if (!it) continue;
+    if (fix.p != null) it.p = fix.p;
+    if (fix.optsLike && byId.get(fix.optsLike)) {
+      const src = byId.get(fix.optsLike).opts;
+      it.opts = fix.keepGroups ? src.filter(g => fix.keepGroups.includes(g.n)) : src;
+      it.from = 0;
+    }
+    report.zero = report.zero.filter(z => !z.endsWith(": " + it.n));
+  }
+}
+
 writeFileSync(new URL("data/menu.js", ROOT), "window.SHAHBA = " + JSON.stringify({ branches, menus }) + ";");
 console.log(Object.entries(menus).map(([k, v]) => `${k}: ${v.length} categories, ${v.reduce((s, c) => s + c.items.length, 0)} items`).join("\n"));
 console.log("photos borrowed from the same dish:", report.pics);
 console.log("still without a price:", report.zero.length, report.zero.slice(0, 20));
+
 
 
