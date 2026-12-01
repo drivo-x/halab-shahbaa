@@ -287,10 +287,12 @@
   const cards = [...document.querySelectorAll('.orbit .card')];
   if (cards.length > 1) {
     const N = cards.length, STEP = 2 * Math.PI / N, HOLD = 2600, GLIDE = 2400;
+    // however many plates: the next one sits ~47% out and at ~68% size, so each stays clearly visible
+    const AMP = Math.min(70, 47 / Math.sin(STEP)), K = Math.log(.43) / Math.log((1 + Math.cos(STEP)) / 2);
     const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const place = turn => cards.forEach((c, k) => {
       const a = (k - turn) * STEP, near = (1 + Math.cos(a)) / 2;      // 1 = front, 0 = far back
-      const x = Math.sin(a) * 54, y = -(1 - near) * 40, s = .44 + .56 * near ** 3;
+      const x = Math.sin(a) * AMP, y = -(1 - near) * 40, s = .44 + .56 * near ** K;
       c.style.transform = `translate(${x.toFixed(2)}%, ${y.toFixed(2)}%) scale(${s.toFixed(3)})`;
       c.style.zIndex = Math.round(near * 100);
       c.style.filter = `brightness(${(.45 + .55 * near).toFixed(2)})`;
