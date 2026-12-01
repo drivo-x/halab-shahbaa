@@ -229,6 +229,12 @@
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   });
 
+  // hero rating: average of the three branches weighted by review count, follows the synced numbers
+  const revs = D.branches.reduce((s, b) => s + b.reviews, 0);
+  const avg = D.branches.reduce((s, b) => s + b.rating * b.reviews, 0) / revs;
+  if ($('#gRate')) $('#gRate').textContent = `★ ${avg.toLocaleString('ar-SA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} على جوجل`;
+  if ($('#gCount')) $('#gCount').textContent = `من ${revs.toLocaleString('ar-SA')} تقييم بالفروع التلاتة`;
+
   // branches
   $('#brlist').innerHTML = D.branches.map(b => {
     const wa = '966' + b.tel.replace(/^0/, '');
