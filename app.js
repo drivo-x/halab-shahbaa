@@ -276,6 +276,28 @@
     document.querySelectorAll('.tilt').forEach(el => lean(el, 8));
   }
 
+  // hero: the three dishes trade places slowly (centre → left → right → centre)
+  const slots = [document.querySelector('.arch .frame img'), document.querySelector('.arch2 img'), document.querySelector('.arch3 img')];
+  if (!reduce && slots.every(Boolean)) {
+    let order = ['hero_grill', 'mezze', 'lamb'];
+    const alts = { hero_grill: 'صحن مشاوي حلب الشهباء مع سيخ كباب', mezze: 'سفرة حلبية', lamb: 'ريش غنم على الفحم' };
+    ['mezze', 'lamb'].forEach(n => { const i = new Image(); i.src = `img/${n}-800.webp`; });   // warm the cache
+    setInterval(() => {
+      if (document.hidden) return;
+      order = [order[2], order[0], order[1]];
+      slots.forEach((img, k) => {
+        img.style.opacity = 0;
+        setTimeout(() => {
+          const n = order[k];
+          if (k === 0) { img.srcset = `img/${n}-480.webp 480w, img/${n}-800.webp 800w`; img.src = `img/${n}-800.webp`; img.alt = alts[n]; }
+          else img.src = `img/${n}-480.webp`;
+          const show = () => img.style.opacity = 1;
+          img.complete ? show() : (img.onload = show);
+        }, 700);
+      });
+    }, 5200);
+  }
+
   // reels: nothing downloads until a video is on screen; weak connections get the light version
   const net = navigator.connection || {};
   const light = net.saveData || /(^|-)2g|3g/.test(net.effectiveType || '') || innerWidth < 500;

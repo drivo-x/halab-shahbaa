@@ -345,3 +345,4 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 
   .hero .wrap{gap:40px;overflow:visible}
   .hero h1{font-size:clamp(38px,11vw,56px)}
 }
+.arch .frame img,.arch2 img,.arch3 img{transition:opacity .7s ease}
