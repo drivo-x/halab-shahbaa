@@ -328,3 +328,20 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 
 @media (min-width:760px){.hero-pic{border-radius:0}}
 .hero-pic{background:var(--night-3) center/cover no-repeat}
 .hero-pic img{transition:opacity .35s ease}
+
+/* hero on phones: the kebab plate centred, the Aleppo table peeking on the left, the lamb chops on the right */
+.arch3{position:absolute;width:44%;aspect-ratio:3/4;inset-inline-start:-20%;bottom:-4%;border-radius:999px 999px 18px 18px;overflow:hidden;
+  transform:rotate(-7deg) translateZ(-60px);box-shadow:0 30px 60px -30px rgba(0,0,0,.95),0 0 0 1px rgba(241,215,159,.35);opacity:.95}
+.arch3 img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.arch3::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,19,12,.55),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.arch3{animation:fade 1.2s .55s both}}
+@media (max-width:759px){
+  .hero{min-height:auto;padding:22px 0 46px}
+  .stage{width:60vw;max-width:300px;margin-inline:auto;justify-self:center}
+  .arch2{width:66%;inset-inline-end:-52%;inset-inline-start:auto;bottom:10%;top:auto}
+  .arch3{width:66%;inset-inline-start:-52%;bottom:10%}
+  .arch .badge{font-size:13.5px;padding:8px 16px;bottom:-18px}
+  .arch .s1{inset-inline-end:-18px}.arch .s2{inset-inline-start:-20px}
+  .hero .wrap{gap:40px;overflow:visible}
+  .hero h1{font-size:clamp(38px,11vw,56px)}
+}
