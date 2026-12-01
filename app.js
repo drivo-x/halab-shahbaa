@@ -276,26 +276,21 @@
     document.querySelectorAll('.tilt').forEach(el => lean(el, 8));
   }
 
-  // hero: the three dishes trade places slowly (centre → left → right → centre)
-  const slots = [document.querySelector('.arch .frame img'), document.querySelector('.arch2 img'), document.querySelector('.arch3 img')];
-  if (!reduce && slots.every(Boolean)) {
-    let order = ['hero_grill', 'mezze', 'lamb'];
-    const alts = { hero_grill: 'صحن مشاوي حلب الشهباء مع سيخ كباب', mezze: 'سفرة حلبية', lamb: 'ريش غنم على الفحم' };
-    ['mezze', 'lamb'].forEach(n => { const i = new Image(); i.src = `img/${n}-800.webp`; });   // warm the cache
+  // hero orbit: the three dishes circle slowly, centre → right → behind → left → centre
+  const cards = [...document.querySelectorAll('.orbit .card')];
+  if (!reduce && cards.length === 3) {
+    const ring = ['pc', 'pr', 'pl'];
+    let step = 0;
     setInterval(() => {
       if (document.hidden) return;
-      order = [order[2], order[0], order[1]];
-      slots.forEach((img, k) => {
-        img.style.opacity = 0;
-        setTimeout(() => {
-          const n = order[k];
-          if (k === 0) { img.srcset = `img/${n}-480.webp 480w, img/${n}-800.webp 800w`; img.src = `img/${n}-800.webp`; img.alt = alts[n]; }
-          else img.src = `img/${n}-480.webp`;
-          const show = () => img.style.opacity = 1;
-          img.complete ? show() : (img.onload = show);
-        }, 700);
+      step = (step + 1) % 3;
+      cards.forEach((c, k) => {
+        const from = ring[(k + step + 2) % 3], to = ring[(k + step) % 3];
+        // the one crossing from the right side to the left passes behind the centre plate
+        c.classList.toggle('back', from === 'pr' && to === 'pl');
+        c.classList.remove('pc', 'pr', 'pl'); c.classList.add(to);
       });
-    }, 5200);
+    }, 5000);
   }
 
   // reels: nothing downloads until a video is on screen; weak connections get the light version

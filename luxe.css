@@ -346,3 +346,21 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 
   .hero h1{font-size:clamp(38px,11vw,56px)}
 }
 .arch .frame img,.arch2 img,.arch3 img{transition:opacity .7s ease}
+
+/* hero orbit: three dishes circling slowly; the gold arch, stars and badge stay in place on top */
+.stage{position:relative}
+.orbit{position:absolute;inset:0;z-index:2}
+.card{position:absolute;inset:0;margin:0;border-radius:var(--r-arch);overflow:hidden;
+  box-shadow:0 40px 80px -40px rgba(0,0,0,.95),0 0 0 1px rgba(241,215,159,.35);
+  transition:transform 1.8s cubic-bezier(.45,.05,.2,1),filter 1.8s ease,opacity 1.8s ease;will-change:transform}
+.card img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
+.card.pc{transform:translateX(0) scale(1);z-index:3}
+.card.pl{transform:translateX(-64%) scale(.64) rotate(-6deg);z-index:1;filter:brightness(.62) saturate(.9)}
+.card.pr{transform:translateX(64%) scale(.64) rotate(6deg);z-index:1;filter:brightness(.62) saturate(.9)}
+.card.back{z-index:0}
+.arch{z-index:4;pointer-events:none}
+.arch .badge{pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){.card{animation:fade 1.2s .3s both}.card.pc{animation:rise 1.2s cubic-bezier(.2,.7,.1,1) both}}
+
+/* lamb chops: frame the chop held up, not the hand */
+.card img[src*="lamb"]{object-position:30% 8%;transform:scale(1.14);transform-origin:28% 18%}
