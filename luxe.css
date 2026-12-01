@@ -364,3 +364,8 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 
 
 /* lamb chops: frame the chop held up, not the hand */
 .card img[src*="lamb"]{object-position:30% 8%;transform:scale(1.14);transform-origin:28% 18%}
+
+/* orbit v2: positions come from app.js every frame */
+.orbit .card{transition:none;animation:none;will-change:transform,filter}
+@media (prefers-reduced-motion:no-preference){.orbit{animation:fade 1.2s .2s both}}
+@media (max-width:759px){.hero .stage{margin-top:44px}}

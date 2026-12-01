@@ -282,21 +282,31 @@
     document.querySelectorAll('.tilt').forEach(el => lean(el, 8));
   }
 
-  // hero orbit: the three dishes circle slowly, centre → right → behind → left → centre
+  // hero orbit (طواف): the dishes sit on one circle seen a little from above and glide round it.
+  // Nothing fades or jumps: the far plate shrinks and rises behind, the near one grows and comes forward.
   const cards = [...document.querySelectorAll('.orbit .card')];
-  if (!reduce && cards.length === 3) {
-    const ring = ['pc', 'pr', 'pl'];
-    let step = 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      step = (step + 1) % 3;
-      cards.forEach((c, k) => {
-        const from = ring[(k + step + 2) % 3], to = ring[(k + step) % 3];
-        // the one crossing from the right side to the left passes behind the centre plate
-        c.classList.toggle('back', from === 'pr' && to === 'pl');
-        c.classList.remove('pc', 'pr', 'pl'); c.classList.add(to);
-      });
-    }, 5000);
+  if (cards.length > 1) {
+    const N = cards.length, STEP = 2 * Math.PI / N, HOLD = 2600, GLIDE = 2400;
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const place = turn => cards.forEach((c, k) => {
+      const a = (k - turn) * STEP, near = (1 + Math.cos(a)) / 2;      // 1 = front, 0 = far back
+      const x = Math.sin(a) * 54, y = -(1 - near) * 40, s = .44 + .56 * near ** 3;
+      c.style.transform = `translate(${x.toFixed(2)}%, ${y.toFixed(2)}%) scale(${s.toFixed(3)})`;
+      c.style.zIndex = Math.round(near * 100);
+      c.style.filter = `brightness(${(.45 + .55 * near).toFixed(2)})`;
+    });
+    place(0);
+    window.__orbit = place;   // lets a test pin the ring at any point
+    if (!reduce) {
+      let t = 0, last = performance.now();
+      const tick = now => {
+        t += Math.min(now - last, 50); last = now;                       // a hidden tab doesn't jump ahead
+        const cyc = HOLD + GLIDE, n = Math.floor(t / cyc), r = t % cyc;
+        place(n + (r < HOLD ? 0 : ease((r - HOLD) / GLIDE)));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
   }
 
   // reels: nothing downloads until a video is on screen; weak connections get the light version
