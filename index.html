@@ -142,7 +142,8 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="bg" data-close></div>
   <div class="panel">
-    <div class="grip"></div>
+    <div class="drag" aria-hidden="true"><div class="grip"></div></div>
+    <button class="x" type="button" data-close aria-label="رجوع للمنيو">✕</button>
     <h2 id="sheetTitle">طلبك</h2>
     <div class="note" id="sheetBranch"></div>
     <ul class="lines" id="lines"></ul>
@@ -159,6 +160,17 @@
     <div class="err" id="err" role="alert"></div>
     <button class="btn send" type="button" id="send">أرسل الطلب على واتساب</button>
     <a class="btn btn-line alt" id="foodics" href="https://aleppogrills.foodics.online/menu/-201389" target="_blank" rel="noopener">أو اطلب وادفع أونلاين عبر Foodics</a>
+  </div>
+</div>
+
+<div class="sheet" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle">
+  <div class="bg" data-close></div>
+  <div class="panel">
+    <div class="drag" aria-hidden="true"><div class="grip"></div></div>
+    <button class="x" type="button" data-close aria-label="إغلاق">✕</button>
+    <h2 id="optTitle"></h2>
+    <div id="optBody"></div>
+    <div class="optbar"><button class="btn btn-gold" type="button" id="optAdd">أضف للطلب</button></div>
   </div>
 </div>
 

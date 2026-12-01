@@ -15,17 +15,19 @@
   const $ = s => document.querySelector(s);
   const fmt = n => `${n.toLocaleString('ar-SA')} ر.س`;
   const store = {
-    get: () => { try { return JSON.parse(localStorage.getItem('shahba_cart') || '{}'); } catch { return {}; } },
-    set: v => localStorage.setItem('shahba_cart', JSON.stringify(v)),
+    get: () => { try { return JSON.parse(localStorage.getItem('shahba_cart2') || '{}'); } catch { return {}; } },
+    set: v => localStorage.setItem('shahba_cart2', JSON.stringify(v)),
   };
-  let state = Object.assign({ branch: 'naseem', items: {}, type: 'delivery' }, store.get());
+  // cart lines: { key, id, opts: [modifier ids], q }
+  let state = Object.assign({ branch: 'naseem', lines: [], type: 'delivery' }, store.get());
   const save = () => store.set(state);
   const branch = () => D.branches.find(b => b.key === state.branch);
-  const itemIndex = () => {
-    const m = {};
-    D.menus[state.branch].forEach(c => c.items.forEach(i => m[i.id] = i));
-    return m;
-  };
+  const itemIndex = () => { const m = {}; D.menus[state.branch].forEach(c => c.items.forEach(i => m[i.id] = i)); return m; };
+  const optIndex = item => { const m = {}; (item.opts || []).forEach(g => g.o.forEach(o => m[o.id] = o)); return m; };
+  const unitPrice = (item, opts) => { const om = optIndex(item); return item.p + opts.reduce((s, id) => s + (om[id] ? om[id].p : 0), 0); };
+  const qtyOf = id => state.lines.filter(l => l.id === id).reduce((s, l) => s + l.q, 0);
+  const priceLabel = i => i.from ? `<small>من</small> ${fmt(i.from)}` : i.p ? fmt(i.p) : '<small>السعر بالفرع</small>';
+  const orderable = i => i.p > 0 || i.from > 0;
 
   // branch switcher
   const bs = $('#bswitch');
@@ -35,8 +37,8 @@
     btn.textContent = b.key === 'shawarma' ? 'فرع الشاورما' : `${b.area}`;
     btn.addEventListener('click', () => {
       if (state.branch === b.key) return;
-      if (Object.keys(state.items).length && !confirm('بتغيير الفرع رح ينمسح طلبك الحالي. متأكد؟')) return;
-      state.branch = b.key; state.items = {}; save(); renderMenu(); renderCart();
+      if (state.lines.length && !confirm('بتغيير الفرع رح ينمسح طلبك الحالي. متأكد؟')) return;
+      state.branch = b.key; state.lines = []; save(); renderMenu(); renderCart();
     });
     bs.append(btn);
   });
@@ -51,31 +53,68 @@
         <div class="items">${c.items.map(i => `
           <div class="item" data-id="${i.id}">
             <div class="ph${i.img ? '' : ' none'}">${i.img ? `<img src="${i.img}" width="96" height="96" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}</div>
-            <div><h4>${i.n}</h4><div class="pr">${i.p ? fmt(i.p) : '<small>حسب الطلب</small>'}</div></div>
-            <div class="qty">${qtyHtml(i.id)}</div>
+            <div><h4>${i.n}</h4><div class="pr">${priceLabel(i)}</div>${(i.opts || []).some(g => g.min > 0) ? '<div class="sz">أحجام متعددة</div>' : ''}</div>
+            <div class="qty">${qtyHtml(i)}</div>
           </div>`).join('')}
         </div>
       </div>`).join('');
     watchChips();
   }
-  const qtyHtml = id => {
-    const q = state.items[id] || 0;
-    return q ? `<button class="minus" data-dec="${id}" aria-label="أنقص">−</button><output>${q}</output><button class="add" data-inc="${id}" aria-label="زيد">+</button>`
-             : `<button class="add" data-inc="${id}" aria-label="أضف للطلب">+</button>`;
-  };
-  function bump(id, d) {
-    const q = (state.items[id] || 0) + d;
-    if (q <= 0) delete state.items[id]; else state.items[id] = q;
-    if (d > 0) { const it = itemIndex()[id]; it && track('add_to_cart', { currency: 'SAR', value: it.p, items: [{ item_name: it.n, price: it.p }] }); }
-    save();
-    document.querySelectorAll(`.item[data-id="${id}"] .qty`).forEach(el => el.innerHTML = qtyHtml(id));
-    renderCart();
+  function qtyHtml(i) {
+    if (!orderable(i)) return '';
+    const q = qtyOf(i.id);
+    return q ? `<button class="minus" data-dec="${i.id}" aria-label="أنقص">−</button><output>${q}</output><button class="add" data-inc="${i.id}" aria-label="زيد">+</button>`
+             : `<button class="add" data-inc="${i.id}" aria-label="أضف للطلب">+</button>`;
+  }
+  function refreshItem(id) {
+    const it = itemIndex()[id];
+    document.querySelectorAll(`.item[data-id="${id}"] .qty`).forEach(el => el.innerHTML = qtyHtml(it));
+  }
+  function addLine(id, opts) {
+    opts = [...opts].sort((a, b) => a - b);
+    const key = id + ':' + opts.join(',');
+    const ln = state.lines.find(l => l.key === key);
+    if (ln) ln.q++; else state.lines.push({ key, id, opts, q: 1 });
+    const it = itemIndex()[id];
+    track('add_to_cart', { currency: 'SAR', value: unitPrice(it, opts), items: [{ item_name: it.n }] });
+    save(); refreshItem(id); renderCart();
+  }
+  function bumpLine(key, d) {
+    const ln = state.lines.find(l => l.key === key); if (!ln) return;
+    ln.q += d; if (ln.q <= 0) state.lines = state.lines.filter(l => l !== ln);
+    save(); refreshItem(ln.id); renderCart();
   }
   document.addEventListener('click', e => {
     const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-    if (inc) bump(+inc.dataset.inc, 1);
-    if (dec) bump(+dec.dataset.dec, -1);
+    const linc = e.target.closest('[data-linc]'), ldec = e.target.closest('[data-ldec]');
+    if (inc) { const it = itemIndex()[+inc.dataset.inc]; (it.opts || []).length ? openOptions(it) : addLine(it.id, []); }
+    if (dec) { const id = +dec.dataset.dec; const last = [...state.lines].reverse().find(l => l.id === id); last && bumpLine(last.key, -1); }
+    if (linc) bumpLine(linc.dataset.linc, 1);
+    if (ldec) bumpLine(ldec.dataset.ldec, -1);
   });
+
+  // size and extras picker
+  let picking = null;
+  function openOptions(item) {
+    picking = { item, chosen: new Set() };
+    (item.opts || []).forEach(g => { if (g.min > 0) picking.chosen.add(g.o.reduce((a, b) => (b.p < a.p ? b : a)).id); });
+    $('#optTitle').textContent = item.n;
+    $('#optBody').innerHTML = item.opts.map(g => {
+      const single = g.min > 0;   // a size: exactly one
+      return `<fieldset class="og"><legend>${g.n}${single ? ' <em>اختيار واحد</em>' : ' <em>اختياري</em>'}</legend>
+        ${g.o.map(o => `<label class="opt"><input type="${single ? 'radio' : 'checkbox'}" name="g${g.id}" value="${o.id}" ${picking.chosen.has(o.id) ? 'checked' : ''}>
+          <span>${o.n}</span><b>${o.p ? '+' + fmt(o.p) : ''}</b></label>`).join('')}</fieldset>`;
+    }).join('');
+    $('#optBody').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      const id = +inp.value;
+      if (inp.type === 'radio') item.opts.find(g => g.o.some(o => o.id === id)).o.forEach(o => picking.chosen.delete(o.id));
+      inp.checked ? picking.chosen.add(id) : picking.chosen.delete(id);
+      optTotal();
+    }));
+    optTotal(); openSheet('#optSheet');
+  }
+  function optTotal() { $('#optAdd').textContent = `أضف للطلب · ${fmt(unitPrice(picking.item, [...picking.chosen]))}`; }
+  $('#optAdd').addEventListener('click', () => { addLine(picking.item.id, [...picking.chosen]); closeSheet(); });
 
   // chips follow the scroll
   let io;
@@ -94,26 +133,49 @@
   // cart
   function lines() {
     const idx = itemIndex();
-    return Object.entries(state.items).map(([id, q]) => ({ i: idx[id], q })).filter(l => l.i);
+    return state.lines.map(l => {
+      const i = idx[l.id]; if (!i) return null;
+      const om = optIndex(i);
+      return { ...l, i, names: l.opts.map(id => om[id] && om[id].n).filter(Boolean), unit: unitPrice(i, l.opts) };
+    }).filter(Boolean);
   }
+  const total = ls => ls.reduce((s, l) => s + l.q * l.unit, 0);
   function renderCart() {
-    const ls = lines(), n = ls.reduce((s, l) => s + l.q, 0), t = ls.reduce((s, l) => s + l.q * l.i.p, 0);
+    const ls = lines(), n = ls.reduce((s, l) => s + l.q, 0), t = total(ls);
     $('#cartbar').classList.toggle('show', n > 0);
     $('#cbn').textContent = n; $('#cbt').textContent = fmt(t); $('#tot').textContent = fmt(t);
     const b = branch();
     $('#sheetBranch').textContent = `${b.name}، ${b.area}`;
-    $('#lines').innerHTML = ls.length ? ls.map(l => `<li><div><div class="t">${l.i.n}</div><div class="s">${fmt(l.i.p)} للواحد</div></div>
-      <div class="qty"><button class="minus" data-dec="${l.i.id}" aria-label="أنقص">−</button><output>${l.q}</output><button class="add" data-inc="${l.i.id}" aria-label="زيد">+</button></div>
-      <b>${fmt(l.q * l.i.p)}</b></li>`).join('') : '<li class="empty">طلبك فاضي. ضيف أطباق من المنيو.</li>';
+    $('#lines').innerHTML = ls.length ? ls.map(l => `<li><div><div class="t">${l.i.n}</div>${l.names.length ? `<div class="s">${l.names.join('، ')}</div>` : ''}<div class="s">${fmt(l.unit)} للواحد</div></div>
+      <div class="qty"><button class="minus" data-ldec="${l.key}" aria-label="أنقص">−</button><output>${l.q}</output><button class="add" data-linc="${l.key}" aria-label="زيد">+</button></div>
+      <b>${fmt(l.q * l.unit)}</b></li>`).join('') : '<li class="empty">طلبك فاضي. ضيف أطباق من المنيو.</li>';
     document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.type === state.type));
     $('#addrWrap').style.display = state.type === 'delivery' ? '' : 'none';
-    if (!n) close();
+    if (!n && openId === '#sheet') closeSheet();
   }
-  const open = () => { $('#sheet').classList.add('open'); document.body.style.overflow = 'hidden'; $('#sheet .panel').focus?.(); };
-  const close = () => { $('#sheet').classList.remove('open'); document.body.style.overflow = ''; };
-  $('#cartbar').addEventListener('click', open);
-  $('#sheet').addEventListener('click', e => { if (e.target.dataset.close !== undefined) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  // sheets: close with ✕, a tap outside, Esc, the phone's back button, or by dragging the handle down
+  let openId = null;
+  function openSheet(id) {
+    if (openId) document.querySelector(openId).classList.remove('open');
+    else history.pushState({ sheet: 1 }, '');
+    openId = id; const s = document.querySelector(id);
+    s.classList.add('open'); s.querySelector('.panel').scrollTop = 0; document.body.style.overflow = 'hidden';
+  }
+  function hide() { if (!openId) return; const s = document.querySelector(openId); s.classList.remove('open'); s.querySelector('.panel').style.transform = ''; openId = null; document.body.style.overflow = ''; }
+  function closeSheet() { if (!openId) return; history.state && history.state.sheet ? history.back() : hide(); }
+  addEventListener('popstate', hide);
+  $('#cartbar').addEventListener('click', () => openSheet('#sheet'));
+  document.querySelectorAll('.sheet').forEach(s => {
+    s.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+    const panel = s.querySelector('.panel'), grip = s.querySelector('.drag');
+    let y0 = null, dy = 0;
+    grip.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; grip.setPointerCapture(e.pointerId); panel.style.transition = 'none'; });
+    grip.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 === null) return; y0 = null; panel.style.transition = ''; if (dy > 90) closeSheet(); else panel.style.transform = ''; };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { state.type = b.dataset.type; save(); renderCart(); }));
 
   ['fname', 'fphone', 'faddr', 'fnote'].forEach(id => {
@@ -127,10 +189,10 @@
     if (!/^(\+?966|0)?5\d{8}$/.test(phone)) return err.textContent = 'رقم الجوال لازم يكون سعودي، مثل 05xxxxxxxx.';
     if (state.type === 'delivery' && !addr) return err.textContent = 'اكتب عنوان التوصيل أو ابعت رابط موقعك.';
     err.textContent = '';
-    const b = branch(), ls = lines(), t = ls.reduce((s, l) => s + l.q * l.i.p, 0);
+    const b = branch(), ls = lines(), t = total(ls);
     const msg = [
       `طلب جديد من الموقع — ${b.name} (${b.area})`, '',
-      ...ls.map(l => `• ${l.q} × ${l.i.n} = ${l.q * l.i.p} ر.س`), '',
+      ...ls.map(l => `• ${l.q} × ${l.i.n}${l.names.length ? ' (' + l.names.join('، ') + ')' : ''} = ${l.q * l.unit} ر.س`), '',
       `المجموع: ${t} ر.س`,
       `الطريقة: ${state.type === 'delivery' ? 'توصيل' : 'استلام من الفرع'}`,
       `الاسم: ${name}`, `الجوال: ${phone}`,
@@ -168,7 +230,6 @@
     </article>`;
   }).join('');
 
-
   // depth: the citadel drifts slower than the page, the arch and the cards lean toward the pointer
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cit = document.querySelector('.citadel');
@@ -197,8 +258,8 @@
     const v = en.target;
     if (en.isIntersecting) {
       v.dataset.on = '1';
-      if (!v.src) { v.muted = true; v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; v.src = light ? v.dataset.sd : v.dataset.hd; v.addEventListener('canplay', () => { if (v.dataset.on === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); }); }
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+      if (!v.src) { v.muted = true; v.autoplay = !reduce; v.src = light ? v.dataset.sd : v.dataset.hd; v.addEventListener('canplay', () => { if (v.dataset.on === '1' && !reduce) v.play().catch(() => {}); }); }
+      if (!reduce) v.play().catch(() => {});
     } else { v.dataset.on = ''; if (!v.paused) v.pause(); }
   }), { rootMargin: '200px 0px', threshold: .25 });
   document.querySelectorAll('.reel video').forEach(v => vio.observe(v));
@@ -206,7 +267,3 @@
 
   renderMenu(); renderCart();
 })();
-
-
-
-
