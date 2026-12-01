@@ -163,14 +163,20 @@
   </div>
 </div>
 
-<div class="sheet" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle">
+<div class="sheet item-sheet" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle">
   <div class="bg" data-close></div>
   <div class="panel">
     <div class="drag" aria-hidden="true"><div class="grip"></div></div>
     <button class="x" type="button" data-close aria-label="إغلاق">✕</button>
+    <div class="hero-pic" id="optHero"></div>
     <h2 id="optTitle"></h2>
+    <div class="ip" id="optPrice"></div>
+    <p class="idesc" id="optDesc"></p>
     <div id="optBody"></div>
-    <div class="optbar"><button class="btn btn-gold" type="button" id="optAdd">أضف للطلب</button></div>
+    <div class="optbar">
+      <div class="stepper"><button type="button" id="optMinus" aria-label="أنقص">−</button><output id="optQ">1</output><button type="button" id="optPlus" aria-label="زيد">+</button></div>
+      <button class="btn btn-gold" type="button" id="optAdd">أضف للطلب</button>
+    </div>
   </div>
 </div>
 

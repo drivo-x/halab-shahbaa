@@ -70,11 +70,11 @@
     const it = itemIndex()[id];
     document.querySelectorAll(`.item[data-id="${id}"] .qty`).forEach(el => el.innerHTML = qtyHtml(it));
   }
-  function addLine(id, opts) {
+  function addLine(id, opts, note = '') {
     opts = [...opts].sort((a, b) => a - b);
-    const key = id + ':' + opts.join(',');
+    const key = id + ':' + opts.join(',') + ':' + note;
     const ln = state.lines.find(l => l.key === key);
-    if (ln) ln.q++; else state.lines.push({ key, id, opts, q: 1 });
+    if (ln) ln.q++; else state.lines.push({ key, id, opts, note, q: 1 });
     const it = itemIndex()[id];
     track('add_to_cart', { currency: 'SAR', value: unitPrice(it, opts), items: [{ item_name: it.n }] });
     save(); refreshItem(id); renderCart();
@@ -93,28 +93,53 @@
     if (ldec) bumpLine(ldec.dataset.ldec, -1);
   });
 
-  // size and extras picker
+  // item page, like the delivery apps: big photo, size, extras, quantity, a note for the kitchen
   let picking = null;
+  const sizeWord = (g, item) => g.n.replace(/^احجام\s*/, 'الحجم').replace(item.n, '').trim() || 'الحجم';
   function openOptions(item) {
-    picking = { item, chosen: new Set() };
+    picking = { item, chosen: new Set(), q: 1 };
     (item.opts || []).forEach(g => { if (g.min > 0) picking.chosen.add(g.o.reduce((a, b) => (b.p < a.p ? b : a)).id); });
+    const pic = item.big || item.img;
+    $('#optHero').innerHTML = pic ? `<img src="${pic}" alt="${item.n}" decoding="async" onerror="if(this.src!=='${item.img}'&&'${item.img}'){this.src='${item.img}'}else{this.parentNode.classList.add('none');this.remove()}">` : '';
+    $('#optHero').classList.toggle('none', !pic);
+    // the small menu photo shows at once; the full photo fades in over it when it arrives
+    $('#optHero').style.backgroundImage = item.img ? `url("${item.img}")` : '';
+    const big = $('#optHero img');
+    if (big) { big.style.opacity = 0; big.onload = () => big.style.opacity = 1; if (big.complete && big.naturalWidth) big.style.opacity = 1; }
     $('#optTitle').textContent = item.n;
-    $('#optBody').innerHTML = item.opts.map(g => {
+    $('#optPrice').innerHTML = priceLabel(item);
+    $('#optDesc').textContent = item.d || '';
+    const groups = [...(item.opts || [])].sort((a, b) => (b.min > 0) - (a.min > 0));   // sizes first
+    $('#optBody').innerHTML = groups.map(g => {
       const single = g.min > 0;   // a size: exactly one
-      return `<fieldset class="og"><legend>${g.n}${single ? ' <em>اختيار واحد</em>' : ' <em>اختياري</em>'}</legend>
+      const title = single ? 'اختار الحجم' : g.n.replace(/^إضافات\s*/, 'إضافات وتعديلات ');
+      return `<fieldset class="og"><legend>${title}<em>${single ? 'مطلوب' : 'اختياري'}</em></legend>
         ${g.o.map(o => `<label class="opt"><input type="${single ? 'radio' : 'checkbox'}" name="g${g.id}" value="${o.id}" ${picking.chosen.has(o.id) ? 'checked' : ''}>
-          <span>${o.n}</span><b>${o.p ? '+' + fmt(o.p) : ''}</b></label>`).join('')}</fieldset>`;
-    }).join('');
+          <span>${single ? o.n.replace(/^(صحن|ساندويتش|ساندويش)\s*/, '').replace(item.n, '').trim() || o.n : o.n}</span><b>${o.p ? '+' + fmt(o.p) : ''}</b></label>`).join('')}</fieldset>`;
+    }).join('') + `<label class="note"><span>ملاحظة للمطبخ</span><textarea id="optNote" rows="2" maxlength="120" placeholder="مثلاً: مقرمشة زيادة، بدون ملح…"></textarea></label>`;
     $('#optBody').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
       const id = +inp.value;
       if (inp.type === 'radio') item.opts.find(g => g.o.some(o => o.id === id)).o.forEach(o => picking.chosen.delete(o.id));
       inp.checked ? picking.chosen.add(id) : picking.chosen.delete(id);
       optTotal();
     }));
+    $('#optQ').textContent = picking.q;
     optTotal(); openSheet('#optSheet');
   }
-  function optTotal() { $('#optAdd').textContent = `أضف للطلب · ${fmt(unitPrice(picking.item, [...picking.chosen]))}`; }
-  $('#optAdd').addEventListener('click', () => { addLine(picking.item.id, [...picking.chosen]); closeSheet(); });
+  function optTotal() { $('#optAdd').innerHTML = `<span>أضف للطلب</span><b>${fmt(unitPrice(picking.item, [...picking.chosen]) * picking.q)}</b>`; }
+  $('#optMinus').addEventListener('click', () => { picking.q = Math.max(1, picking.q - 1); $('#optQ').textContent = picking.q; optTotal(); });
+  $('#optPlus').addEventListener('click', () => { picking.q = Math.min(50, picking.q + 1); $('#optQ').textContent = picking.q; optTotal(); });
+  $('#optAdd').addEventListener('click', () => {
+    const note = ($('#optNote') && $('#optNote').value.trim()) || '';
+    for (let k = 0; k < picking.q; k++) addLine(picking.item.id, [...picking.chosen], note);
+    closeSheet();
+  });
+  // tapping a dish (not its + / −) opens its page
+  document.addEventListener('click', e => {
+    if (e.target.closest('.qty')) return;
+    const card = e.target.closest('.item'); if (!card) return;
+    const it = itemIndex()[+card.dataset.id]; if (it && orderable(it)) openOptions(it);
+  });
 
   // chips follow the scroll
   let io;
@@ -146,7 +171,7 @@
     $('#cbn').textContent = n; $('#cbt').textContent = fmt(t); $('#tot').textContent = fmt(t);
     const b = branch();
     $('#sheetBranch').textContent = `${b.name}، ${b.area}`;
-    $('#lines').innerHTML = ls.length ? ls.map(l => `<li><div><div class="t">${l.i.n}</div>${l.names.length ? `<div class="s">${l.names.join('، ')}</div>` : ''}<div class="s">${fmt(l.unit)} للواحد</div></div>
+    $('#lines').innerHTML = ls.length ? ls.map(l => `<li><div><div class="t">${l.i.n}</div>${l.names.length ? `<div class="s">${l.names.join('، ')}</div>` : ''}${l.note ? `<div class="s">ملاحظة: ${l.note}</div>` : ''}<div class="s">${fmt(l.unit)} للواحد</div></div>
       <div class="qty"><button class="minus" data-ldec="${l.key}" aria-label="أنقص">−</button><output>${l.q}</output><button class="add" data-linc="${l.key}" aria-label="زيد">+</button></div>
       <b>${fmt(l.q * l.unit)}</b></li>`).join('') : '<li class="empty">طلبك فاضي. ضيف أطباق من المنيو.</li>';
     document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.type === state.type));
@@ -192,7 +217,7 @@
     const b = branch(), ls = lines(), t = total(ls);
     const msg = [
       `طلب جديد من الموقع — ${b.name} (${b.area})`, '',
-      ...ls.map(l => `• ${l.q} × ${l.i.n}${l.names.length ? ' (' + l.names.join('، ') + ')' : ''} = ${l.q * l.unit} ر.س`), '',
+      ...ls.map(l => `• ${l.q} × ${l.i.n}${l.names.length ? ' (' + l.names.join('، ') + ')' : ''}${l.note ? ' — ' + l.note : ''} = ${l.q * l.unit} ر.س`), '',
       `المجموع: ${t} ر.س`,
       `الطريقة: ${state.type === 'delivery' ? 'توصيل' : 'استلام من الفرع'}`,
       `الاسم: ${name}`, `الجوال: ${phone}`,
