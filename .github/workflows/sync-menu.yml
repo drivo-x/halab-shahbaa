@@ -1,0 +1,24 @@
+name: Sync menu from Foodics
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/sync_menu.mjs
+      - name: Commit if the menu changed
+        run: |
+          if git diff --quiet -- data/menu.js; then echo "no changes"; exit 0; fi
+          git config user.name "menu-sync"
+          git config user.email "menu-sync@users.noreply.github.com"
+          git add data/menu.js
+          git commit -m "Menu sync from Foodics"
+          git push
