@@ -1,0 +1,9 @@
+{
+  "_why": "Fixes for items entered wrong in Foodics. Remove an entry once it is fixed at the cashier.",
+  "1942975": {
+    "name": "ساندويش لحم صاج",
+    "p": 14,
+    "optsLike": 1942979,
+    "keepGroups": ["إضافات شاورما اللحم"]
+  }
+}
