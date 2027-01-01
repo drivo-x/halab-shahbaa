@@ -8,19 +8,19 @@
 <meta name="claude:search" content="تقرير شهري لمجموعة مطاعم من ثلاث فروع يقارن شهرين: الظهور على خرائط وبحث جوجل، التفاعل والاتصالات والاتجاهات، عدد التقييمات ومتوسط النجوم والشكاوى، مع خطوات للمطعم. صفحة عربية بجداول وأشرطة مقارنة تشبه تقرير أداء شهري.">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#140d0c);--ink:light-dark(#1d1514,#f4ece9);--mut:light-dark(#5e504d,#bfb0ab);--red:#9e1b1b;--soft:light-dark(#fbeceb,#2a1513);--gold:#d99a00;--up:#1f7a3a;--down:#b3261e;--line:light-dark(#ead9d6,#3a2724)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fff,#140d0c);--ink:light-dark(#14241b,#f4ece9);--mut:light-dark(#4f6357,#bfb0ab);--red:#15713a;--soft:light-dark(#f1f8f3,#2a1513);--gold:#d99a00;--up:#1f7a3a;--down:#b25e00;--line:light-dark(#d9e9de,#3a2724)}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0 0 .5em}
 h1{font-size:clamp(30px,5.5vw,46px)}h2{font-size:clamp(23px,3.6vw,30px);color:var(--red)}h3{font-size:19px}
 .w{max-width:1100px;margin:auto;padding:0 18px}
 header{background:var(--red);color:#fff;padding:40px 0 34px}
-header p{max-width:66ch;color:#fbe7e3}
+header p{max-width:66ch;color:#e3f5e9}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
-.kpi{background:#7a1414;border-radius:12px;padding:14px 16px}
+.kpi{background:#0f5a2d;border-radius:12px;padding:14px 16px}
 .kpi b{display:block;font-family:"Reem Kufi",sans-serif;font-size:32px;color:#fff}
-.kpi span{color:#fbe7e3;font-size:15px}
+.kpi span{color:#e3f5e9;font-size:15px}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
 nav .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
 nav a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px;background:var(--soft)}
@@ -76,7 +76,7 @@ footer{padding:26px 0;font-size:14px;color:var(--mut)}
 </div>
 </div></header>
 
-<nav><div class="w"><a class="good" href="#done">شو تحسّن هالشهر</a><a href="#google">الظهور على قوقل</a><a href="#search">كلمات البحث</a><a href="#reviews">التقييمات</a><a href="#next">الخطوات الجاية</a><a class="warn" href="#alerts">شكاوى لازم تراجعها</a><a href="#gone">تقييمات اختفت</a></div></nav>
+<nav><div class="w"><a class="good" href="#done">شو تحسّن هالشهر</a><a href="#google">الظهور على قوقل</a><a href="#search">كلمات البحث</a><a href="#reviews">التقييمات</a><a href="#next">الخطوات الجاية</a><a class="warn" href="#alerts">شكاوى لازم تراجعها</a></div></nav>
 
 <section id="done"><div class="w">
 <span class="tag ok">جديد هالشهر</span>
@@ -111,6 +111,24 @@ footer{padding:26px 0;font-size:14px;color:var(--mut)}
 <tr><td>مشاوي النسيم</td><td><span class="down">−5%</span> (732 ← 695)</td><td><span class="down">−4%</span> (137 ← 132)</td><td>الفرع الأقل ظهوراً.</td></tr>
 <tr><td><b>المجموع</b></td><td><span class="up">+21%</span> (5,453 ← 6,604)</td><td><span class="down">−3%</span> (764 ← 741)</td><td></td></tr>
 </tbody></table>
+<h3>مشاهدات الملفات شهر بشهر (من حزيران لحد 30 ديسمبر)</h3>
+<table class="stack"><thead><tr><th>الشهر</th><th>شاورما النسيم</th><th>مشاوي الزهراء</th><th>مشاوي النسيم</th><th>المجموع</th></tr></thead><tbody>
+<tr><td>حزيران</td><td>14,010</td><td>14,218</td><td>16,247</td><td><b>44,475</b></td></tr>
+<tr><td>تموز</td><td>22,691</td><td>20,957</td><td>21,684</td><td><b>65,332</b></td></tr>
+<tr><td>آب</td><td>20,334</td><td>20,126</td><td>21,301</td><td><b>61,761</b></td></tr>
+<tr><td>أيلول</td><td>19,433</td><td>18,473</td><td>19,329</td><td><b>57,235</b></td></tr>
+<tr><td>تشرين الأول</td><td>53,100</td><td>46,017</td><td>20,440</td><td><b>119,557</b></td></tr>
+<tr><td>تشرين الثاني</td><td>89,907</td><td>51,714</td><td>21,955</td><td><b>163,576</b></td></tr>
+<tr><td>كانون الأول (30 يوم)</td><td>121,348</td><td>55,929</td><td>20,845</td><td><b>198,122</b></td></tr>
+</tbody></table>
+<h3>من يوم ما بلّشنا (7 لـ30 ديسمبر) مقارنة بالـ24 يوم الي قبلها</h3>
+<table class="stack"><thead><tr><th>الفرع</th><th>13 نوفمبر لـ6 ديسمبر</th><th>7 لـ30 ديسمبر</th><th>التغيير</th></tr></thead><tbody>
+<tr><td>شاورما النسيم</td><td>71,760</td><td>103,652</td><td><span class="up">+44%</span></td></tr>
+<tr><td>مشاوي الزهراء</td><td>39,993</td><td>45,557</td><td><span class="up">+14%</span></td></tr>
+<tr><td>مشاوي النسيم</td><td>17,068</td><td>16,700</td><td><span class="down">−2%</span></td></tr>
+<tr><td><b>المجموع</b></td><td>128,821</td><td>165,909</td><td><span class="up">+29%</span></td></tr>
+</tbody></table>
+<p class="note">الزيادة الكبيرة بالشاورما والزهراء بلّشت من تشرين الأول، قبل ما نبلّش، والفرعين عليهم حملات إعلانات قوقل. فرع النسيم ثابت تقريباً. يعني ما فينا ننسب كل الزيادة لشغل ديسمبر.</p>
 <h3>شو كبس الزبائن (مجموع الشهر: نوفمبر ← ديسمبر)</h3>
 <table class="stack"><thead><tr><th>الفرع</th><th>اتصالات</th><th>طلب اتجاهات</th><th>فتح المنيو</th><th>رابط الموقع</th></tr></thead><tbody>
 <tr><td>شاورما النسيم</td><td>2,598 ← 2,613</td><td>4,728 ← 4,790</td><td>1,186 ← 1,036</td><td>279 ← 217</td></tr>
@@ -120,11 +138,11 @@ footer{padding:26px 0;font-size:14px;color:var(--mut)}
 <p class="note">التفاعل = كل الكبسات على الملف: اتصال، اتجاهات، منيو، موقع، وطلبات.</p>
 <h3 id="search">شو بيكتبوا الناس لما يلاقوكم على قوقل (نوفمبر)</h3>
 <div class="grid">
-<div class="card"><h3>شاورما النسيم</h3><ol><li>restaurants: 5,715</li><li>شاورما: 3,707</li><li>البيك: 827</li><li>مطعم: 755</li><li>شاورمر: 718</li></ol></div>
-<div class="card"><h3>مشاوي الزهراء</h3><ol><li>restaurants: 1,889</li><li>مشاوي: 1,218</li><li>مطعم: 1,133</li><li>مشويات: 1,071</li><li>مشويات حلب الشهباء حي الزهراء: 884</li></ol></div>
-<div class="card"><h3>مشاوي النسيم</h3><ol><li>restaurants: 2,523</li><li>مشويات حلب الشهباء جدة: 1,154</li><li>حي النسيم: 1,011</li><li>شاورما الحلواني: 857</li><li>حلب الشهباء: 615</li></ol></div>
+<div class="card"><h3>شاورما النسيم</h3><ol><li>restaurants: <b>5,715</b></li><li>شاورما: <b>3,707</b></li><li>البيك: <b>827</b></li><li>مطعم: <b>755</b></li><li>شاورمر: <b>718</b></li><li>شاورما حلب الشهباء، أم المؤمنين سودة: <b>640</b></li><li>حلب الشهباء النسيم: <b>551</b></li><li>حلب الشهباء: <b>533</b></li></ol></div>
+<div class="card"><h3>مشاوي الزهراء</h3><ol><li>restaurants: <b>1,889</b></li><li>مشاوي: <b>1,218</b></li><li>مطعم: <b>1,133</b></li><li>مشويات: <b>1,071</b></li><li>مشويات حلب الشهباء حي الزهراء: <b>884</b></li><li>البيك: <b>803</b></li><li>مطاعم: <b>629</b></li><li>شاورما: <b>596</b></li></ol></div>
+<div class="card"><h3>مشاوي النسيم</h3><ol><li>restaurants: <b>2,523</b></li><li>مشويات حلب الشهباء، جدة: <b>1,154</b></li><li>حي النسيم: <b>1,011</b></li><li>شاورما الحلوين: <b>857</b></li><li>حلب الشهباء: <b>615</b></li><li>حلب الشهباء النسيم: <b>533</b></li><li>مشويات: <b>521</b></li><li>حي النسيم جدة: <b>449</b></li></ol></div>
 </div>
-<p>أغلب الناس لاقوكم وهني عم يدوروا على شي عام متل "مطعم" و"شاورما" و"مشاوي"، مو باسمكم. وكمان بيطلعوا فروعكم لما حدا يدور على مطاعم تانية متل "البيك" و"شاورمر" و"شاورما الحلواني"، يعني في زبائن عم يتعرفوا عليكم وهني رايحين لغيركم. كلمات ديسمبر لسا ما نزّلتها قوقل، فهاي كلمات نوفمبر.</p>
+<p>أغلب الناس لاقوكم وهني عم يدوروا على شي عام متل "مطعم" و"شاورما" و"مشاوي"، مو باسمكم. وكمان بيطلعوا فروعكم لما حدا يدور على مطاعم تانية متل "البيك" و"شاورمر" و"شاورما الحلوين"، يعني في زبائن عم يتعرفوا عليكم وهني رايحين لغيركم. كلمات ديسمبر لسا ما نزّلتها قوقل، فهاي كلمات نوفمبر.</p>
 </div></section>
 
 <section id="reviews"><div class="w">
@@ -177,22 +195,6 @@ footer{padding:26px 0;font-size:14px;color:var(--mut)}
 <tr><td>8 لـ31 ديسمبر</td><td>الشاورما 5، النسيم 3، الزهراء 2</td><td>1–3</td><td>10 زبائن</td><td>نجوم بس بدون تعليق، فما منعرف السبب</td></tr>
 </tbody></table>
 <p class="note">الصفوف الملوّنة أهم شي: تعامل الموظفين، وسلامة الأكل وجودته.</p>
-</div></section>
-
-<section id="gone"><div class="w">
-<h2>تقييمات اختفت من فرع الشاورما</h2>
-<p class="lead">في <b>15 تقييم</b> على فرع الشاورما كانوا موجودين ورد عليهم المطعم بين 11 و25 ديسمبر، وهلأ ما عادوا موجودين على قوقل (تأكدنا منها يوم 1 يناير): 13 خمس نجوم، وواحد أربع نجوم، وواحد نجمة. هدول مو محسوبين بأرقام هالتقرير.</p>
-<table class="stack"><thead><tr><th>الحساب</th><th>تاريخ رد المطعم</th><th>النجوم</th></tr></thead><tbody>
-<tr><td>شارو خان، Aljokar_ 9، Abo Ahmad، Aliokar Sy</td><td>مرتين: 11 و24 ديسمبر</td><td>5</td></tr>
-<tr><td>A Sy، Alfdaa055</td><td>24 ديسمبر</td><td>5</td></tr>
-<tr><td>حسام الزهراني</td><td>25 ديسمبر</td><td>5</td></tr>
-<tr><td>الشيخ ابوراكان، محمد قحطاني</td><td>16 و19 ديسمبر</td><td>5</td></tr>
-<tr><td>حمود معكر</td><td>20 ديسمبر</td><td>4</td></tr>
-<tr><td>فيصل المالك</td><td>23 ديسمبر</td><td>1</td></tr>
-</tbody></table>
-<div class="card" style="margin-top:14px"><h3>ليش ممكن يختفوا؟</h3>
-<p>قوقل ما بتعطي سبب، وما منعرف إذا هي الي شالتهم أو أصحابهم. بس في نمط بيستاهل الانتباه: 4 حسابات كتبت يوم 11، اختفى تقييمها، ورجعت كتبت يوم 24 واختفى كمان.</p>
-<p><b>المطلوب:</b> نعرف مين عم يطلب أو يكتب هالتقييمات (موظف، معارف، أو شركة) ونوقّفها. قوقل بتمنع التقييمات المزيفة، وإذا تكررت ممكن تقيّد ملف الفرع. الأسلم إنو التقييم ييجي من الزبون الحقيقي بعد ما يجرّب.</p></div>
 </div></section>
 
 <footer><div class="w">مطاعم حلب الشهباء، جدة. تقرير محدّث 1 يناير 2027. الأرقام من حساب المطعم على قوقل: التقييمات لكل شهر ديسمبر، والمشاهدات والكبسات لحد 30 ديسمبر. الأرقام بتوصف شو صار، وما بتثبت سببه.</div></footer>
